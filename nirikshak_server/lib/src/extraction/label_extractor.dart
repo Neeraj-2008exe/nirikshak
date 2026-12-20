@@ -762,6 +762,10 @@ class OpenRouterLabelExtractor implements LabelExtractor {
   final int? maxImages;
   final int maxOutputTokens;
   final Duration batchDelay;
+
+  /// When true, photos beyond [maxImages] are not sent (keeps the request
+  /// short enough to stay under gateway timeouts on slow free tiers).
+  final bool dropExtraImages;
   OpenRouterLabelExtractor(
     String apiKey, {
     this.model = defaultModel,
@@ -775,6 +779,7 @@ class OpenRouterLabelExtractor implements LabelExtractor {
     this.maxImages,
     this.maxOutputTokens = 4096,
     this.batchDelay = const Duration(seconds: 12),
+    this.dropExtraImages = false,
   }) : apiKey = apiKey.trim(),
        endpoint = endpoint ?? _uri;
 
@@ -812,6 +817,7 @@ class OpenRouterLabelExtractor implements LabelExtractor {
         maxImages: 2,
         maxOutputTokens: 900,
         batchDelay: const Duration(seconds: 62),
+        dropExtraImages: true,
       );
 
   /// Cohere Command A Vision via the native v2 chat API (Bearer auth).
@@ -965,6 +971,9 @@ class OpenRouterLabelExtractor implements LabelExtractor {
   Future<Extraction> extractMultiple(List<LabelImage> images) async {
     if (images.isEmpty) throw ExtractionException('No images provided');
     final cap = maxImages;
+    if (cap != null && dropExtraImages && images.length > cap) {
+      return _extractBatch(images.sublist(0, cap));
+    }
     if (cap == null || images.length <= cap) return _extractBatch(images);
     // Provider limits images per request: read in batches, then merge.
     final parts = <Extraction>[];
