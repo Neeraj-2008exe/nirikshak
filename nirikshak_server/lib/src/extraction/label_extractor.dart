@@ -400,7 +400,9 @@ category_guess: food, beverage, personal_care, household, other, or exempt_small
           sw.elapsedMilliseconds,
         );
       } on FormatException catch (e) {
-        throw ExtractionException('Malformed extraction (FormatException: ${e.message})');
+        throw ExtractionException(
+          'Malformed extraction (FormatException: ${e.message})',
+        );
       } on Object catch (e) {
         throw ExtractionException('Malformed extraction (${e.runtimeType})');
       }
@@ -430,8 +432,9 @@ String? _extractErrorType(String body) {
       if (err is Map) {
         final safeToken = RegExp(r'^[A-Z0-9_a-z-]+$');
         final status = err['status'] ?? err['type'];
-        final statusStr =
-            (status is String && safeToken.hasMatch(status)) ? status : null;
+        final statusStr = (status is String && safeToken.hasMatch(status))
+            ? status
+            : null;
         String? reasonStr;
         final details = err['details'];
         if (details is List) {
@@ -707,11 +710,70 @@ class OpenRouterLabelExtractor implements LabelExtractor {
   final String apiKey;
   final String model;
   final Duration timeout;
+  final Uri endpoint;
+  final String providerName;
+  final bool useFallbacks;
+  final bool jsonObjectOnly;
+  final bool noResponseFormat;
   OpenRouterLabelExtractor(
     String apiKey, {
     this.model = defaultModel,
     this.timeout = const Duration(seconds: 90),
-  }) : apiKey = apiKey.trim();
+    Uri? endpoint,
+    this.providerName = 'OpenRouter',
+    this.useFallbacks = true,
+    this.jsonObjectOnly = false,
+    this.noResponseFormat = false,
+  }) : apiKey = apiKey.trim(),
+       endpoint = endpoint ?? _uri;
+
+  /// xAI (Grok) speaks the same OpenAI-style chat API, so it reuses this class.
+  factory OpenRouterLabelExtractor.xai(String apiKey, {String? model}) =>
+      OpenRouterLabelExtractor(
+        apiKey,
+        model: model ?? xaiDefaultModel,
+        endpoint: Uri.parse('https://api.x.ai/v1/chat/completions'),
+        providerName: 'xAI',
+        useFallbacks: false,
+      );
+
+  /// Mistral also speaks the OpenAI-style chat API and accepts images.
+  factory OpenRouterLabelExtractor.mistral(String apiKey, {String? model}) =>
+      OpenRouterLabelExtractor(
+        apiKey,
+        model: model ?? mistralDefaultModel,
+        endpoint: Uri.parse('https://api.mistral.ai/v1/chat/completions'),
+        providerName: 'Mistral',
+        useFallbacks: false,
+        jsonObjectOnly: true,
+      );
+
+  /// Groq (free tier, OpenAI-style API, vision models).
+  factory OpenRouterLabelExtractor.groq(String apiKey, {String? model}) =>
+      OpenRouterLabelExtractor(
+        apiKey,
+        model: model ?? groqDefaultModel,
+        endpoint: Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        providerName: 'Groq',
+        useFallbacks: false,
+        jsonObjectOnly: true,
+      );
+
+  /// Cohere Command A Vision via the native v2 chat API (Bearer auth).
+  factory OpenRouterLabelExtractor.cohere(String apiKey, {String? model}) =>
+      OpenRouterLabelExtractor(
+        apiKey,
+        model: model ?? cohereDefaultModel,
+        endpoint: Uri.parse('https://api.cohere.com/v2/chat'),
+        providerName: 'Cohere',
+        useFallbacks: false,
+        noResponseFormat: true,
+      );
+
+  static const cohereDefaultModel = 'command-a-vision-07-2025';
+  static const groqDefaultModel = 'meta-llama/llama-4-scout-17b-16e-instruct';
+  static const mistralDefaultModel = 'mistral-small-latest';
+  static const xaiDefaultModel = 'grok-4.20-non-reasoning';
 
   static const defaultModel = 'nvidia/nemotron-3.5-super-vl:free';
 
@@ -720,45 +782,72 @@ class OpenRouterLabelExtractor implements LabelExtractor {
     'google/gemma-4-31b-it:free',
     'google/gemma-4-26b-a4b-it:free',
   ];
-  static final _uri = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
+  static final _uri = Uri.parse(
+    'https://openrouter.ai/api/v1/chat/completions',
+  );
+
+  /// For providers that cannot enforce a JSON schema, spell it out in the prompt.
+  static String get schemaInstruction =>
+      'Return ONLY one JSON object (no prose, no markdown) that validates '
+      'against this JSON Schema. Use exactly these keys and enum values. '
+      'Read every visible line of text carefully before answering: if you can '
+      'see the text, return status "found" with the value and the verbatim '
+      'evidence. Use "unreadable" ONLY when the text is truly hidden or '
+      'illegible, never as a default. A phone number, e-mail, "Made in India", '
+      '"Marketed by"/"Manufactured by" blocks and "Net Quantity" lines are '
+      'declarations: report them.\n'
+      '${jsonEncode(ClaudeLabelExtractor.schema)}';
 
   /// Builds the request body. Exposed for unit tests (no network).
   static Map<String, dynamic> buildBody(
     List<LabelImage> images, {
     String model = defaultModel,
-  }) =>
+    bool useFallbacks = true,
+    bool jsonObjectOnly = false,
+    bool noResponseFormat = false,
+  }) => {
+    'model': model,
+    if (useFallbacks)
+      'models': [model, ...OpenRouterLabelExtractor.fallbackModels],
+    'temperature': 0,
+    'max_tokens': 4096,
+    'messages': [
       {
-        'model': model,
-        'models': [model, ...OpenRouterLabelExtractor.fallbackModels],
-        'temperature': 0,
-        'max_tokens': 4096,
-        'messages': [
+        'role': 'user',
+        'content': [
+          for (var i = 0; i < images.length; i++) ...[
+            {'type': 'text', 'text': _photoLabel(i, images[i])},
+            {
+              'type': 'image_url',
+              'image_url': {
+                if (noResponseFormat) 'detail': 'high',
+                'url':
+                    'data:${detectImageMimeType(images[i].bytes)};base64,'
+                    '${base64Encode(images[i].bytes)}',
+              },
+            },
+          ],
           {
-            'role': 'user',
-            'content': [
-              for (var i = 0; i < images.length; i++) ...[
-                {'type': 'text', 'text': _photoLabel(i, images[i])},
-                {
-                  'type': 'image_url',
-                  'image_url': {
-                    'url': 'data:${detectImageMimeType(images[i].bytes)};base64,'
-                        '${base64Encode(images[i].bytes)}',
-                  },
-                },
-              ],
-              {'type': 'text', 'text': ClaudeLabelExtractor.prompt},
-            ],
+            'type': 'text',
+            'text': (noResponseFormat || jsonObjectOnly)
+                ? '${ClaudeLabelExtractor.prompt}\n\n$schemaInstruction'
+                : ClaudeLabelExtractor.prompt,
           },
         ],
-        'response_format': {
-          'type': 'json_schema',
-          'json_schema': {
-            'name': 'label_extraction',
-            'strict': false,
-            'schema': ClaudeLabelExtractor.schema,
-          },
-        },
-      };
+      },
+    ],
+    if (!noResponseFormat)
+      'response_format': jsonObjectOnly
+          ? {'type': 'json_object'}
+          : {
+              'type': 'json_schema',
+              'json_schema': {
+                'name': 'label_extraction',
+                'strict': false,
+                'schema': ClaudeLabelExtractor.schema,
+              },
+            },
+  };
 
   /// Parses a chat-completions envelope into an [Extraction]. Exposed for tests.
   static Extraction parseResponse(String responseBody, int elapsedMs) {
@@ -766,13 +855,30 @@ class OpenRouterLabelExtractor implements LabelExtractor {
     if (decoded is! Map<String, dynamic>) {
       throw ExtractionException('Malformed response (not a JSON object)');
     }
-    final choices = (decoded['choices'] as List?) ?? const [];
-    if (choices.isEmpty) throw ExtractionException('Model returned no choices');
-    final choice = choices.first as Map<String, dynamic>;
-    if (choice['finish_reason'] == 'length') {
-      throw ExtractionException('Output cut off (length)');
+    var out = '';
+    final msg = decoded['message'];
+    if (msg is Map && msg['content'] is List) {
+      // Cohere v2 shape: message.content[] of {type: text, text: ...}.
+      if (decoded['finish_reason'] == 'MAX_TOKENS') {
+        throw ExtractionException('Output cut off (MAX_TOKENS)');
+      }
+      out = (msg['content'] as List)
+          .whereType<Map>()
+          .map((c) => c['text'])
+          .whereType<String>()
+          .join()
+          .trim();
+    } else {
+      final choices = (decoded['choices'] as List?) ?? const [];
+      if (choices.isEmpty) {
+        throw ExtractionException('Model returned no choices');
+      }
+      final choice = choices.first as Map<String, dynamic>;
+      if (choice['finish_reason'] == 'length') {
+        throw ExtractionException('Output cut off (length)');
+      }
+      out = ((choice['message'] as Map?)?['content'])?.toString().trim() ?? '';
     }
-    var out = ((choice['message'] as Map?)?['content'])?.toString().trim() ?? '';
     if (out.isEmpty) throw ExtractionException('No text in response');
     // Some models wrap JSON in a markdown fence or add a preamble.
     final fence = RegExp(r'```(?:json)?\s*([\s\S]*?)```').firstMatch(out);
@@ -813,10 +919,18 @@ class OpenRouterLabelExtractor implements LabelExtractor {
 
   Future<Extraction> _once(List<LabelImage> images) async {
     final sw = Stopwatch()..start();
-    final body = jsonEncode(buildBody(images, model: model));
+    final body = jsonEncode(
+      buildBody(
+        images,
+        model: model,
+        useFallbacks: useFallbacks,
+        jsonObjectOnly: jsonObjectOnly,
+        noResponseFormat: noResponseFormat,
+      ),
+    );
     final http = HttpClient()..connectionTimeout = timeout;
     try {
-      final req = await http.postUrl(_uri).timeout(timeout);
+      final req = await http.postUrl(endpoint).timeout(timeout);
       req.headers
         ..contentType = ContentType.json
         ..set('Authorization', 'Bearer $apiKey')
@@ -825,15 +939,15 @@ class OpenRouterLabelExtractor implements LabelExtractor {
       final res = await req.close().timeout(timeout);
       final text = await res.transform(utf8.decoder).join().timeout(timeout);
       if (res.statusCode == 429 || res.statusCode >= 500) {
-        throw _Transient('OpenRouter API ${res.statusCode}');
+        throw _Transient('$providerName API ${res.statusCode}');
       }
       if (res.statusCode != 200) {
         // Status only; never echo the body or key.
-        throw ExtractionException('OpenRouter API ${res.statusCode}');
+        throw ExtractionException('$providerName API ${res.statusCode}');
       }
       return parseResponse(text, sw.elapsedMilliseconds);
     } on TimeoutException {
-      throw _Transient('OpenRouter API timeout');
+      throw _Transient('$providerName API timeout');
     } on SocketException catch (e) {
       throw _Transient('Network error (${e.osError?.errorCode ?? "socket"})');
     } on FormatException catch (_) {

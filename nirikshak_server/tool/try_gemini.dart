@@ -41,7 +41,9 @@ Future<void> main(List<String> args) async {
   final files = _resolveImages(args);
   if (files.isEmpty) {
     stdout.writeln('No images found in test/fixtures/labels/.');
-    stdout.writeln('Pass image paths as arguments, or add *.jpg to test/fixtures/labels/.');
+    stdout.writeln(
+      'Pass image paths as arguments, or add *.jpg to test/fixtures/labels/.',
+    );
     return;
   }
 
@@ -49,12 +51,16 @@ Future<void> main(List<String> args) async {
     stdout.writeln('\n=== ${file.uri.pathSegments.last} ===');
     final bytes = await file.readAsBytes();
     final mime = detectImageMimeType(bytes);
-    stdout.writeln('Size: ${(bytes.length / 1024).toStringAsFixed(1)} KB, mime: $mime');
+    stdout.writeln(
+      'Size: ${(bytes.length / 1024).toStringAsFixed(1)} KB, mime: $mime',
+    );
 
     try {
       final result = await extractor.extract(Uint8List.fromList(bytes));
       stdout.writeln('Status: 200 OK (${result.elapsedMs} ms)');
-      stdout.writeln('imageUsable: ${result.imageUsable} (${result.imageIssue ?? "none"})');
+      stdout.writeln(
+        'imageUsable: ${result.imageUsable} (${result.imageIssue ?? "none"})',
+      );
       stdout.writeln('packFullyVisible: ${result.packFullyVisible}');
       stdout.writeln('categoryGuess: ${result.categoryGuess}');
       stdout.writeln('stickers: ${result.stickers.length}');

@@ -10,10 +10,21 @@ import 'package:nirikshak_server/src/extraction/label_extractor.dart';
 
 Future<void> main(List<String> args) async {
   final yaml = File('config/passwords.yaml').readAsStringSync();
-  final m = RegExp(r'''^\s*openRouterApiKey:\s*['"]?([^'"\s]+)''', multiLine: true)
-      .firstMatch(yaml);
-  if (m == null) {
-    stderr.writeln('openRouterApiKey not found in config/passwords.yaml');
+  String? read(String name) => RegExp(
+    '^\\s*$name:\\s*[\'"]?([^\'"\\s]+)',
+    multiLine: true,
+  ).firstMatch(yaml)?.group(1);
+  final cohereKey = read('cohereApiKey');
+  final groqKey = read('groqApiKey');
+  final mistralKey = read('mistralApiKey');
+  final xaiKey = read('xaiApiKey');
+  final orKey = read('openRouterApiKey');
+  if (cohereKey == null &&
+      groqKey == null &&
+      mistralKey == null &&
+      xaiKey == null &&
+      orKey == null) {
+    stderr.writeln('xaiApiKey / openRouterApiKey not found in passwords.yaml');
     exitCode = 1;
     return;
   }
@@ -25,12 +36,28 @@ Future<void> main(List<String> args) async {
   final images = [
     for (final a in args) LabelImage(bytes: File(a).readAsBytesSync()),
   ];
-  final x = await OpenRouterLabelExtractor(m.group(1)!).extractMultiple(images);
-  stdout.writeln('model=${OpenRouterLabelExtractor.defaultModel} '
-      'elapsedMs=${x.elapsedMs} usable=${x.imageUsable} '
-      'category=${x.categoryGuess}');
+  final ex = cohereKey != null
+      ? OpenRouterLabelExtractor.cohere(cohereKey, model: read('cohereModel'))
+      : groqKey != null
+      ? OpenRouterLabelExtractor.groq(groqKey, model: read('groqModel'))
+      : mistralKey != null
+      ? OpenRouterLabelExtractor.mistral(
+          mistralKey,
+          model: read('mistralModel'),
+        )
+      : xaiKey != null
+      ? OpenRouterLabelExtractor.xai(xaiKey, model: read('xaiModel'))
+      : OpenRouterLabelExtractor(orKey!);
+  final x = await ex.extractMultiple(images);
+  stdout.writeln(
+    'provider=${ex.providerName} model=${ex.model} '
+    'elapsedMs=${x.elapsedMs} usable=${x.imageUsable} '
+    'category=${x.categoryGuess}',
+  );
   for (final f in x.fields) {
-    stdout.writeln('${f['key']}: ${f['status']} | ${f['value']} | '
-        'conf=${f['confidence']}');
+    stdout.writeln(
+      '${f['key']}: ${f['status']} | ${f['value']} | '
+      'conf=${f['confidence']}',
+    );
   }
 }

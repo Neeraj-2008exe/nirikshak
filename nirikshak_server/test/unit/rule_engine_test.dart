@@ -368,20 +368,23 @@ void main() {
       expect(r2.coverage, RuleCoverage.needsContext);
     });
 
-    test('imported pack without importer details asks for capture (notYetObserved)', () {
-      final pack = goodPack()
-        ..removeWhere((f) => f.key == 'importer_name_address');
-      final rs = engine.evaluate(
-        pack,
-        const [],
-        PackContext(now: now, importStatus: 'imported'),
-        defaultRulesV1,
-      );
-      final r2 = byCode(rs, 'R2');
-      expect(r2.outcome, RuleOutcome.evidenceNeeded);
-      expect(r2.coverage, RuleCoverage.notYetObserved);
-      expect(r2.retakeHint, isNotEmpty);
-    });
+    test(
+      'imported pack without importer details asks for capture (notYetObserved)',
+      () {
+        final pack = goodPack()
+          ..removeWhere((f) => f.key == 'importer_name_address');
+        final rs = engine.evaluate(
+          pack,
+          const [],
+          PackContext(now: now, importStatus: 'imported'),
+          defaultRulesV1,
+        );
+        final r2 = byCode(rs, 'R2');
+        expect(r2.outcome, RuleOutcome.evidenceNeeded);
+        expect(r2.coverage, RuleCoverage.notYetObserved);
+        expect(r2.retakeHint, isNotEmpty);
+      },
+    );
 
     test('imported pack with confirmed absent importer fails R2', () {
       final pack = goodPack()

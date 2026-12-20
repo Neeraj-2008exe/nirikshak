@@ -535,7 +535,10 @@ class _Eval {
     final origin = get('country_of_origin');
     if (ctx.importStatus == 'imported') {
       if (reliableAbsent(imp)) {
-        return fail(s, 'Importer name and address not declared for imported pack');
+        return fail(
+          s,
+          'Importer name and address not declared for imported pack',
+        );
       }
       if (!reliableFound(imp)) {
         return evidence(

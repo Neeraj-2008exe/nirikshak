@@ -606,7 +606,39 @@ class InspectionEndpoint extends Endpoint {
   LabelExtractor _extractor(Session session) {
     final o = LabelExtractor.override;
     if (o != null) return o;
-    // OpenRouter first (working free vision model), then Gemini, then Claude.
+    final cohere = session.passwords['cohereApiKey'];
+    if (cohere != null && cohere.isNotEmpty) {
+      final m = session.passwords['cohereModel'];
+      return OpenRouterLabelExtractor.cohere(
+        cohere,
+        model: (m == null || m.isEmpty) ? null : m,
+      );
+    }
+    final groq = session.passwords['groqApiKey'];
+    if (groq != null && groq.isNotEmpty) {
+      final m = session.passwords['groqModel'];
+      return OpenRouterLabelExtractor.groq(
+        groq,
+        model: (m == null || m.isEmpty) ? null : m,
+      );
+    }
+    final mistral = session.passwords['mistralApiKey'];
+    if (mistral != null && mistral.isNotEmpty) {
+      final m = session.passwords['mistralModel'];
+      return OpenRouterLabelExtractor.mistral(
+        mistral,
+        model: (m == null || m.isEmpty) ? null : m,
+      );
+    }
+    // xAI (Grok) next, then OpenRouter, Gemini, Claude: first key that is set.
+    final xai = session.passwords['xaiApiKey'];
+    if (xai != null && xai.isNotEmpty) {
+      final m = session.passwords['xaiModel'];
+      return OpenRouterLabelExtractor.xai(
+        xai,
+        model: (m == null || m.isEmpty) ? null : m,
+      );
+    }
     final openRouter = session.passwords['openRouterApiKey'];
     if (openRouter != null && openRouter.isNotEmpty) {
       final model = session.passwords['openRouterModel'];
@@ -625,7 +657,9 @@ class InspectionEndpoint extends Endpoint {
     if (claude != null && claude.isNotEmpty) {
       return ClaudeLabelExtractor(claude);
     }
-    throw ExtractionException('No AI key set (openRouterApiKey / geminiApiKey)');
+    throw ExtractionException(
+      'No AI key set (cohereApiKey / groqApiKey / mistralApiKey / xaiApiKey / openRouterApiKey / geminiApiKey)',
+    );
   }
 
   Future<Store> _storeInDistrict(

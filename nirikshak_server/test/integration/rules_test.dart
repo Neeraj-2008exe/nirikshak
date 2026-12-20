@@ -38,7 +38,9 @@ void main() {
       final v2 = await endpoints.rules.publish(
         meena,
         'Rules v2',
-        {'R11': jsonEncode({'failOnAbsent': true})},
+        {
+          'R11': jsonEncode({'failOnAbsent': true}),
+        },
         {},
       );
       expect(v2.version, 2);

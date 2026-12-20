@@ -201,52 +201,58 @@ void main() {
       );
     });
 
-    test('multi-photo extract stores photos, photoIndex, and context coverage', () async {
-      final ctx = InspectionContext(
-        commodity: CommodityType.foodAndBeverages,
-        premises: PremisesType.retailStore,
-        importStatus: ImportStatus.unknown,
-        locationText: 'Kothrud shelf 2',
-        ordinaryRetailPackage: true,
-        packedBeforeSale: TriState.yes,
-        manufacturerPackerSame: TriState.unknown,
-        packageShape: 'Pouch',
-      );
-      final fakeBytes = ByteData.sublistView(
-        Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]),
-      );
-      final extracted = await endpoints.inspection.extractPhotos(
-        asha,
-        storeId,
-        [fakeBytes, fakeBytes],
-        [PhotoSurface.front, PhotoSurface.back],
-        [PhotoKind.wholePanel, PhotoKind.closeUp],
-        context: ctx,
-      );
-      expect(fake.lastImageCount, 2);
-      expect(extracted.status, InspectionStatus.extracted);
-      expect(extracted.importStatus, ImportStatus.unknown);
-      expect(
-        extracted.labelFields?.firstWhere((f) => f.key == 'mrp').photoIndex,
-        1,
-      );
+    test(
+      'multi-photo extract stores photos, photoIndex, and context coverage',
+      () async {
+        final ctx = InspectionContext(
+          commodity: CommodityType.foodAndBeverages,
+          premises: PremisesType.retailStore,
+          importStatus: ImportStatus.unknown,
+          locationText: 'Kothrud shelf 2',
+          ordinaryRetailPackage: true,
+          packedBeforeSale: TriState.yes,
+          manufacturerPackerSame: TriState.unknown,
+          packageShape: 'Pouch',
+        );
+        final fakeBytes = ByteData.sublistView(
+          Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]),
+        );
+        final extracted = await endpoints.inspection.extractPhotos(
+          asha,
+          storeId,
+          [fakeBytes, fakeBytes],
+          [PhotoSurface.front, PhotoSurface.back],
+          [PhotoKind.wholePanel, PhotoKind.closeUp],
+          context: ctx,
+        );
+        expect(fake.lastImageCount, 2);
+        expect(extracted.status, InspectionStatus.extracted);
+        expect(extracted.importStatus, ImportStatus.unknown);
+        expect(
+          extracted.labelFields?.firstWhere((f) => f.key == 'mrp').photoIndex,
+          1,
+        );
 
-      final savedPhotos = await endpoints.inspection.photos(asha, extracted.id!);
-      expect(savedPhotos, hasLength(2));
-      expect(savedPhotos[0].surface, PhotoSurface.front);
-      expect(savedPhotos[1].surface, PhotoSurface.back);
-      expect(savedPhotos[1].kind, PhotoKind.closeUp);
+        final savedPhotos = await endpoints.inspection.photos(
+          asha,
+          extracted.id!,
+        );
+        expect(savedPhotos, hasLength(2));
+        expect(savedPhotos[0].surface, PhotoSurface.front);
+        expect(savedPhotos[1].surface, PhotoSurface.back);
+        expect(savedPhotos[1].kind, PhotoKind.closeUp);
 
-      final res = await endpoints.inspection.confirmAndEvaluate(
-        asha,
-        extracted.id!,
-        extracted.labelFields!,
-        null,
-        context: ctx,
-      );
-      expect(res.photos, hasLength(2));
-      final r2 = res.findings.firstWhere((f) => f.ruleCode == 'R2');
-      expect(r2.coverage, CoverageStatus.needsContext);
-    });
+        final res = await endpoints.inspection.confirmAndEvaluate(
+          asha,
+          extracted.id!,
+          extracted.labelFields!,
+          null,
+          context: ctx,
+        );
+        expect(res.photos, hasLength(2));
+        final r2 = res.findings.firstWhere((f) => f.ruleCode == 'R2');
+        expect(r2.coverage, CoverageStatus.needsContext);
+      },
+    );
   });
 }
