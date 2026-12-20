@@ -301,6 +301,27 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     FlashMode.always => Icons.flash_on,
   };
 
+  /// Fallback when the live preview cannot open (e.g. camera busy in another
+  /// tab/app): use the phone's own camera app via the system picker.
+  Future<void> _takeWithPhoneCamera() async {
+    try {
+      final bytes = await _photoService.captureAndCompress();
+      if (bytes == null || !mounted) return;
+      final meta = await _askSurface(bytes);
+      if (!mounted || meta == null) return;
+      Navigator.of(context).pop(
+        CameraShotResult(bytes: bytes, surface: meta.$1, kind: meta.$2),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not take the photo. Try the gallery.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -346,6 +367,12 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                     ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
+                      onPressed: _takeWithPhoneCamera,
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Take photo with phone camera'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
                       onPressed: () {
                         Navigator.of(context).pop();
                         widget.onUseGalleryFallback();
