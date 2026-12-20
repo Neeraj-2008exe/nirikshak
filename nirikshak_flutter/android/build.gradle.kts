@@ -22,3 +22,13 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Android lint's "vital" check crashes inside some plugins on release builds
+// (JavaDocParser NoSuchMethodError). It is only a lint pass, so skip it.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital") || name == "lintVitalRelease") {
+            enabled = false
+        }
+    }
+}
