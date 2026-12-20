@@ -26,3 +26,6 @@ nirikshak_server/test/fixtures/labels/*.jpg
 *.apk
 .env
 .DS_Store
+nirikshak_server/test/fixtures/labels/*.webp
+nirikshak_server/test/fixtures/labels/*.png
+nirikshak_server/test/fixtures/labels/*.jpeg
