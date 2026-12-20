@@ -24,8 +24,8 @@ void main() {
     test('maps evidenceNeeded outcome accurately', () {
       final style = OutcomeStyle.of(Outcome.evidenceNeeded);
       expect(style.color, const Color(0xFFC98F12));
-      expect(style.labelEn, 'Additional evidence needed');
-      expect(style.labelHi, 'अतिरिक्त साक्ष्य आवश्यक');
+      expect(style.labelEn, 'Partially compliant');
+      expect(style.labelHi, 'आंशिक रूप से अनुपालित');
     });
 
     test('maps notApplicable outcome accurately', () {

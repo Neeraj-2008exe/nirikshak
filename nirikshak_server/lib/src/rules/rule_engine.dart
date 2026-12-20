@@ -287,12 +287,33 @@ class RuleEngine {
     )) {
       return RuleOutcome.notApplicable;
     }
-    if (results.any((r) => r.outcome == RuleOutcome.potentialNonCompliance)) {
+    // Clear, serious violations stay red regardless of the rest of the pack:
+    // price sticker over the MRP, quantity qualifier, short measured quantity.
+    const hard = {'R5', 'R8', 'M1'};
+    if (results.any(
+      (r) =>
+          hard.contains(r.code) &&
+          r.outcome == RuleOutcome.potentialNonCompliance,
+    )) {
       return RuleOutcome.potentialNonCompliance;
     }
-    if (results.any((r) => r.outcome == RuleOutcome.evidenceNeeded)) {
-      return RuleOutcome.evidenceNeeded;
+    // Minor gaps (unreadable / unclear / a single failed check) give the amber
+    // "partially compliant" result. Only when MORE THAN HALF of the applicable
+    // checks are flagged is the pack a potential non-compliance. Checks that do
+    // not apply to a product (notApplicable) are ignored.
+    final applicable =
+        results.where((r) => r.outcome != RuleOutcome.notApplicable).length;
+    final flagged = results
+        .where(
+          (r) =>
+              r.outcome == RuleOutcome.potentialNonCompliance ||
+              r.outcome == RuleOutcome.evidenceNeeded,
+        )
+        .length;
+    if (applicable > 0 && flagged * 2 > applicable) {
+      return RuleOutcome.potentialNonCompliance;
     }
+    if (flagged > 0) return RuleOutcome.evidenceNeeded;
     return RuleOutcome.passed;
   }
 }

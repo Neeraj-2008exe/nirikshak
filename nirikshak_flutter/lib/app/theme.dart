@@ -117,8 +117,8 @@ final class OutcomeStyle {
       color: AppColors.outcomeEvidenceNeeded,
       onColor: AppColors.ink,
       backgroundColor: AppColors.outcomeEvidenceNeededBg,
-      labelEn: 'Additional evidence needed',
-      labelHi: 'अतिरिक्त साक्ष्य आवश्यक',
+      labelEn: 'Partially compliant',
+      labelHi: 'आंशिक रूप से अनुपालित',
       icon: Icons.help_outline,
     ),
     Outcome.notApplicable: OutcomeStyle(
