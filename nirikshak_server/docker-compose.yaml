@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: nirikshak
+      POSTGRES_PASSWORD: "3CcnYy1hO_Zkn7EtY8ajxRFs-ghjuawp"
+    volumes:
+      - nirikshak_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: nirikshak_test
+      POSTGRES_PASSWORD: "IMR1ZtHPx-s7s0dieXoVRiZekuKVSur_"
+    volumes:
+      - nirikshak_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  nirikshak_data:
+  nirikshak_test_data:

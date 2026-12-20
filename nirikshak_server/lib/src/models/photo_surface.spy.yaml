@@ -1,0 +1,10 @@
+enum: PhotoSurface
+serialized: byName
+values:
+  - front
+  - back
+  - left
+  - right
+  - top
+  - bottom
+  - custom

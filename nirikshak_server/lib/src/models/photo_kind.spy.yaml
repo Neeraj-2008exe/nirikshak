@@ -1,0 +1,5 @@
+enum: PhotoKind
+serialized: byName
+values:
+  - wholePanel
+  - closeUp

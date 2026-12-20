@@ -1,0 +1,4 @@
+### Thrown when a signed-in account is not a registered officer, or lacks the role.
+exception: NotAnOfficerException
+fields:
+  message: String

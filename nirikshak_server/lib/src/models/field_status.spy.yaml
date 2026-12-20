@@ -1,0 +1,6 @@
+enum: FieldStatus
+serialized: byName
+values:
+  - found
+  - absent
+  - unreadable

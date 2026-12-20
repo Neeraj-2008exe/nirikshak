@@ -1,0 +1,6 @@
+class: RepeatOffender
+fields:
+  gtin: String
+  brand: String
+  flaggedCount: int
+  officerCount: int

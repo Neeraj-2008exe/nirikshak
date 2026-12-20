@@ -1,0 +1,39 @@
+### One inspection of one pack. Keeps the rule-set version it was judged under.
+class: Inspection
+table: inspection
+fields:
+  officerId: int, relation(parent=officer)
+  storeId: int, relation(parent=store)
+  productId: int?, relation(parent=product)
+  imagePath: String
+  imageUrl: String?
+  status: InspectionStatus
+  outcome: Outcome?
+  ruleSetVersion: int?
+  labelFields: List<LabelField>?
+  stickers: List<StickerObs>?
+  imageUsable: bool?
+  imageIssue: String?
+  packFullyVisible: bool?
+  categoryGuess: String?
+  gtin: String?
+  ### Weighed net quantity in g or ml, tare removed.
+  measuredNetQty: double?
+  ### Inspection context captured in Step 1.
+  commodity: CommodityType?
+  premises: PremisesType?
+  importStatus: ImportStatus?
+  locationText: String?
+  ordinaryRetailPackage: bool?
+  packedBeforeSale: TriState?
+  manufacturerPackerSame: TriState?
+  packageShape: String?
+  rawExtractionJson: String?
+  promptVersion: String?
+  extractionMs: int?
+  createdAt: DateTime
+indexes:
+  insp_store_time_idx:
+    fields: storeId, createdAt
+  insp_outcome_idx:
+    fields: outcome

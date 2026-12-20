@@ -1,0 +1,11 @@
+### Context captured by the officer before photographing the pack.
+class: InspectionContext
+fields:
+  commodity: CommodityType?
+  premises: PremisesType?
+  importStatus: ImportStatus?
+  locationText: String?
+  ordinaryRetailPackage: bool?
+  packedBeforeSale: TriState?
+  manufacturerPackerSame: TriState?
+  packageShape: String?

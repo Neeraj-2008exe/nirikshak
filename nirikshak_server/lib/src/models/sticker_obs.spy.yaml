@@ -1,0 +1,8 @@
+### A price sticker seen on the pack.
+class: StickerObs
+fields:
+  coversField: String
+  stickerText: String
+  stickerMrp: String
+  underlyingMrp: String
+  originalVisible: bool

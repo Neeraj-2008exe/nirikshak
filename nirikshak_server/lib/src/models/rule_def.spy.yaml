@@ -1,0 +1,10 @@
+### One rule inside a rule set. Thresholds and keyword lists live in paramsJson.
+class: RuleDef
+table: rule_def
+fields:
+  ruleSetId: int, relation(name=ruleset_rules, parent=rule_set)
+  code: String
+  title: String
+  legalRef: String
+  paramsJson: String
+  enabled: bool

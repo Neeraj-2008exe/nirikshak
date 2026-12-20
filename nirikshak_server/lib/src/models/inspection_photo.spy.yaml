@@ -1,0 +1,14 @@
+### One photograph attached to an inspection.
+class: InspectionPhoto
+table: inspection_photo
+fields:
+  inspectionId: int, relation(parent=inspection, onDelete=Cascade)
+  surface: PhotoSurface
+  kind: PhotoKind
+  imagePath: String
+  imageUrl: String?
+  photoIndex: int
+  createdAt: DateTime
+indexes:
+  insp_photo_insp_idx:
+    fields: inspectionId, photoIndex

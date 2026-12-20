@@ -1,0 +1,7 @@
+enum: InspectionStatus
+serialized: byName
+values:
+  - uploaded
+  - extracted
+  - extractionFailed
+  - evaluated

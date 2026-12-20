@@ -1,0 +1,13 @@
+### Streamed to every dashboard and phone on channel insp:all.
+class: InspectionEvent
+fields:
+  inspectionId: int
+  storeId: int
+  storeName: String
+  officerName: String
+  outcome: Outcome
+  flaggedRuleCodes: List<String>
+  imageUrl: String?
+  storeRiskScore: double
+  ruleSetVersion: int
+  createdAt: DateTime

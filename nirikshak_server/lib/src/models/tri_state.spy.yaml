@@ -1,0 +1,6 @@
+enum: TriState
+serialized: byName
+values:
+  - yes
+  - no
+  - unknown

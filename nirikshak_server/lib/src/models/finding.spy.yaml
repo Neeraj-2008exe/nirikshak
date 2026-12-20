@@ -1,0 +1,14 @@
+### The result of one rule on one inspection.
+class: Finding
+table: finding
+fields:
+  inspectionId: int, relation(parent=inspection, onDelete=Cascade)
+  ruleCode: String
+  title: String
+  legalRef: String
+  outcome: Outcome
+  message: String
+  evidenceText: String?
+  retakeHint: String?
+  advisory: bool, default=false
+  coverage: CoverageStatus?

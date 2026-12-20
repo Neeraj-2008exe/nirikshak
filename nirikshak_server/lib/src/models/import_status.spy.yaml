@@ -1,0 +1,6 @@
+enum: ImportStatus
+serialized: byName
+values:
+  - domestic
+  - imported
+  - unknown

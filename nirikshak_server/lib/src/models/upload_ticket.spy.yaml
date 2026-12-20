@@ -1,0 +1,5 @@
+class: UploadTicket
+fields:
+  inspectionId: int
+  path: String
+  uploadDescription: String

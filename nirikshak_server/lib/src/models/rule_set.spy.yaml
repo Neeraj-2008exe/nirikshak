@@ -1,0 +1,14 @@
+### A published, versioned set of rules. Exactly one is active.
+class: RuleSet
+table: rule_set
+fields:
+  version: int
+  title: String
+  active: bool
+  publishedBy: String
+  publishedAt: DateTime
+  rules: List<RuleDef>?, relation(name=ruleset_rules)
+indexes:
+  ruleset_version_idx:
+    fields: version
+    unique: true

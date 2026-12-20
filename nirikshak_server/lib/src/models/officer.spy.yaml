@@ -1,0 +1,18 @@
+### A Legal Metrology officer. The role is checked on the server.
+### Seeded by email; linked to the auth account on first sign-in.
+class: Officer
+table: officer
+fields:
+  ### Auth user id (UUID string). Null until the officer first signs in.
+  authUserId: String?
+  email: String
+  name: String
+  role: OfficerRole
+  district: String
+indexes:
+  officer_auth_idx:
+    fields: authUserId
+    unique: true
+  officer_email_idx:
+    fields: email
+    unique: true

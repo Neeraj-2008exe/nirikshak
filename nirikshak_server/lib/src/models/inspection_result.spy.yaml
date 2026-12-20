@@ -1,0 +1,6 @@
+class: InspectionResult
+fields:
+  inspection: Inspection
+  store: Store
+  findings: List<Finding>
+  photos: List<InspectionPhoto>?

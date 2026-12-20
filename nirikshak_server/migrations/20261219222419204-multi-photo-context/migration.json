@@ -1,0 +1,231 @@
+{
+  "__className__": "serverpod.DatabaseMigration",
+  "actions": [
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "alterTable",
+      "alterTable": {
+        "__className__": "serverpod.TableMigration",
+        "name": "finding",
+        "schema": "public",
+        "addColumns": [
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "coverage",
+            "fieldName": "coverage",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:CoverageStatus?"
+          }
+        ],
+        "deleteColumns": [],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": []
+      }
+    },
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "alterTable",
+      "alterTable": {
+        "__className__": "serverpod.TableMigration",
+        "name": "inspection",
+        "schema": "public",
+        "addColumns": [
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "commodity",
+            "fieldName": "commodity",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:CommodityType?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "premises",
+            "fieldName": "premises",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:PremisesType?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "importStatus",
+            "fieldName": "importStatus",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:ImportStatus?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "locationText",
+            "fieldName": "locationText",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "String?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "ordinaryRetailPackage",
+            "fieldName": "ordinaryRetailPackage",
+            "columnType": 1,
+            "isNullable": true,
+            "dartType": "bool?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "packedBeforeSale",
+            "fieldName": "packedBeforeSale",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:TriState?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "manufacturerPackerSame",
+            "fieldName": "manufacturerPackerSame",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "protocol:TriState?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "packageShape",
+            "fieldName": "packageShape",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "String?"
+          }
+        ],
+        "deleteColumns": [],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": []
+      }
+    },
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "createTable",
+      "createTable": {
+        "__className__": "serverpod.TableDefinition",
+        "name": "inspection_photo",
+        "dartName": "InspectionPhoto",
+        "module": "nirikshak",
+        "schema": "public",
+        "columns": [
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "id",
+            "fieldName": "id",
+            "columnType": 6,
+            "isNullable": false,
+            "columnDefault": "serial",
+            "dartType": "int?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "inspectionId",
+            "fieldName": "inspectionId",
+            "columnType": 6,
+            "isNullable": false,
+            "dartType": "int"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "surface",
+            "fieldName": "surface",
+            "columnType": 0,
+            "isNullable": false,
+            "dartType": "protocol:PhotoSurface"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "kind",
+            "fieldName": "kind",
+            "columnType": 0,
+            "isNullable": false,
+            "dartType": "protocol:PhotoKind"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "imagePath",
+            "fieldName": "imagePath",
+            "columnType": 0,
+            "isNullable": false,
+            "dartType": "String"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "imageUrl",
+            "fieldName": "imageUrl",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "String?"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "photoIndex",
+            "fieldName": "photoIndex",
+            "columnType": 6,
+            "isNullable": false,
+            "dartType": "int"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "createdAt",
+            "fieldName": "createdAt",
+            "columnType": 4,
+            "isNullable": false,
+            "dartType": "DateTime"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "__className__": "serverpod.ForeignKeyDefinition",
+            "constraintName": "inspection_photo_fk_0",
+            "columns": [
+              "inspectionId"
+            ],
+            "referenceTable": "inspection",
+            "referenceTableSchema": "public",
+            "referenceColumns": [
+              "id"
+            ],
+            "onUpdate": 3,
+            "onDelete": 4
+          }
+        ],
+        "indexes": [
+          {
+            "__className__": "serverpod.IndexDefinition",
+            "indexName": "insp_photo_insp_idx",
+            "elements": [
+              {
+                "__className__": "serverpod.IndexElementDefinition",
+                "type": 0,
+                "definition": "inspectionId"
+              },
+              {
+                "__className__": "serverpod.IndexElementDefinition",
+                "type": 0,
+                "definition": "photoIndex"
+              }
+            ],
+            "type": "btree",
+            "isUnique": false,
+            "isPrimary": false
+          }
+        ],
+        "managed": true
+      }
+    }
+  ],
+  "warnings": [],
+  "migrationApiVersion": 1
+}

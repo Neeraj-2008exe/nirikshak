@@ -1,0 +1,16 @@
+### A shop that officers inspect. Coordinates are seeded; no GPS permission.
+class: Store
+table: store
+fields:
+  name: String
+  district: String
+  address: String
+  lat: double
+  lng: double
+  riskScore: double, default=0
+  inspectionCount: int, default=0
+  flaggedCount: int, default=0
+  lastInspectedAt: DateTime?
+indexes:
+  store_district_risk_idx:
+    fields: district, riskScore

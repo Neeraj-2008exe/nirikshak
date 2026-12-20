@@ -1,0 +1,16 @@
+### Seeded GTIN registry (future: GS1 DataKart).
+class: Product
+table: product
+fields:
+  gtin: String
+  brand: String
+  genericName: String
+  ### Declared net quantity in g or ml.
+  declaredNetQty: double
+  unit: String
+  referenceMrp: double
+  manufacturer: String
+indexes:
+  product_gtin_idx:
+    fields: gtin
+    unique: true

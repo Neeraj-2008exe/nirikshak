@@ -1,0 +1,7 @@
+enum: CommodityType
+serialized: byName
+values:
+  - foodAndBeverages
+  - personalCare
+  - household
+  - other

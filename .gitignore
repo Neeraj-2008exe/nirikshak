@@ -1,0 +1,28 @@
+# Files and directories created by pub
+.dart_tool/
+.packages
+
+# Pubspec overrides
+pubspec_overrides.yaml
+
+# Agents
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.vscode/mcp.json
+.codex/
+.mcp.json
+
+# Serverpod Cloud CLI
+.scloud/
+
+# Local runtime, secrets, personal test photos
+.appstudio/
+**/config/passwords.yaml
+**/.serverpod/
+nirikshak_server/test/fixtures/labels/*.jpg
+*.apk
+.env
+.DS_Store

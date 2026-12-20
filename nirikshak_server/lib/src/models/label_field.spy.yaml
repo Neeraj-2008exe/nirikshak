@@ -1,0 +1,12 @@
+### One field read from the label by the vision model, possibly edited by the officer.
+class: LabelField
+fields:
+  key: String
+  status: FieldStatus
+  value: String
+  confidence: double
+  evidence: String
+  source: String
+  officerVerified: bool
+  ### 0-based index of the photo that best showed this field.
+  photoIndex: int?

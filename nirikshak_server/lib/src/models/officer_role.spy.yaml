@@ -1,0 +1,5 @@
+enum: OfficerRole
+serialized: byName
+values:
+  - inspector
+  - supervisor

@@ -1,0 +1,35 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+dashboard:
+  - liveFeed:
+  - leaderboard:
+  - repeatOffenders:
+inspection:
+  - requestUpload:
+  - finalizeUpload:
+  - extractPhotos:
+  - photos:
+  - confirmAndEvaluate:
+  - get:
+  - gallery:
+officer:
+  - me:
+rules:
+  - active:
+  - history:
+  - publish:
+store:
+  - list:
