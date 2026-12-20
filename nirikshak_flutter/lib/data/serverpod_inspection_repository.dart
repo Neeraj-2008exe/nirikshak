@@ -53,13 +53,20 @@ class ServerpodInspectionRepository implements InspectionRepository {
     int? inspectionId,
     InspectionContext? context,
   }) {
-    return _resolvedClient.inspection.extractPhotos(
-      storeId,
-      [for (final bytes in images) ByteData.sublistView(bytes)],
-      surfaces,
-      kinds,
-      inspectionId: inspectionId,
-      context: context,
+    // Enum lists are sent as plain name strings via the raw call: the generated
+    // client encodes them through a dynamic toJson() that the release web
+    // build can strip, which made the server reject `surfaces`.
+    return _resolvedClient.inspection.caller.callServerEndpoint<Inspection>(
+      'inspection',
+      'extractPhotos',
+      {
+        'storeId': storeId,
+        'images': [for (final bytes in images) ByteData.sublistView(bytes)],
+        'surfaces': [for (final s in surfaces) s.toJson()],
+        'kinds': [for (final k in kinds) k.toJson()],
+        'inspectionId': inspectionId,
+        'context': context,
+      },
     );
   }
 
