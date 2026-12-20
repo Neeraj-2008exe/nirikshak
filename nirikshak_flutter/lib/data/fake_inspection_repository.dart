@@ -394,7 +394,8 @@ class FakeInspectionRepository implements InspectionRepository {
     }
     draft
       ..uploaded = true
-      ..photoCount = (inspectionId == null ? 0 : draft.photoCount) + images.length;
+      ..photoCount =
+          (inspectionId == null ? 0 : draft.photoCount) + images.length;
     final createdAt = _baseTime.add(Duration(minutes: id));
     final scenario = _buildScenario(
       inspectionId: id,
@@ -446,7 +447,8 @@ class FakeInspectionRepository implements InspectionRepository {
     final findings = [
       for (final f in scenario.findings)
         f.copyWith(
-          coverage: f.coverage ??
+          coverage:
+              f.coverage ??
               switch (f.outcome) {
                 Outcome.passed => CoverageStatus.pass,
                 Outcome.potentialNonCompliance => CoverageStatus.fail,
@@ -662,7 +664,8 @@ class FakeInspectionRepository implements InspectionRepository {
     };
     if (photoCount <= 1 && context == null) return data;
     final updatedFields = [
-      for (final (i, f) in (data.inspection.labelFields ?? const <LabelField>[]).indexed)
+      for (final (i, f)
+          in (data.inspection.labelFields ?? const <LabelField>[]).indexed)
         f.copyWith(photoIndex: photoCount > 1 ? (i % photoCount) : 0),
     ];
     return _ScenarioData(

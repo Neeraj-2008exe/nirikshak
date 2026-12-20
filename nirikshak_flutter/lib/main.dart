@@ -37,7 +37,6 @@ class NirikshakApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return MaterialApp(
       title: 'Nirikshak',
       theme: AppTheme.light,

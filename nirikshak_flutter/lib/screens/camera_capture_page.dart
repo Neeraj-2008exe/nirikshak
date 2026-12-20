@@ -74,7 +74,8 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
       if (cameras.isEmpty) {
         if (!mounted) return;
         setState(() {
-          _error = 'No camera was found on this device. You can upload from the gallery instead.';
+          _error =
+              'No camera was found on this device. You can upload from the gallery instead.';
           _initializing = false;
         });
         return;
@@ -118,7 +119,8 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not start the camera on this device. You can upload from the gallery.';
+        _error =
+            'Could not start the camera on this device. You can upload from the gallery.';
         _initializing = false;
       });
     }
@@ -147,8 +149,14 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
   ) async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
-    final dx = (details.localPosition.dx / constraints.maxWidth).clamp(0.0, 1.0);
-    final dy = (details.localPosition.dy / constraints.maxHeight).clamp(0.0, 1.0);
+    final dx = (details.localPosition.dx / constraints.maxWidth).clamp(
+      0.0,
+      1.0,
+    );
+    final dy = (details.localPosition.dy / constraints.maxHeight).clamp(
+      0.0,
+      1.0,
+    );
     setState(() => _focusPoint = details.localPosition);
     try {
       await controller.setFocusPoint(Offset(dx, dy));

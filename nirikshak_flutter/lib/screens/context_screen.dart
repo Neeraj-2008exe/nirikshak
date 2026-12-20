@@ -32,14 +32,23 @@ class _ContextScreenState extends State<ContextScreen> {
   late final TextEditingController _locationController;
   late final TextEditingController _shapeController;
 
-  static const _commonShapes = ['Pouch', 'Bottle', 'Box', 'Jar', 'Can', 'Sachet'];
+  static const _commonShapes = [
+    'Pouch',
+    'Bottle',
+    'Box',
+    'Jar',
+    'Can',
+    'Sachet',
+  ];
 
   @override
   void initState() {
     super.initState();
     _ctx = widget.initialContext;
     _locationController = TextEditingController(text: _ctx.locationText ?? '');
-    _shapeController = TextEditingController(text: _ctx.packageShape ?? 'Pouch');
+    _shapeController = TextEditingController(
+      text: _ctx.packageShape ?? 'Pouch',
+    );
   }
 
   @override
@@ -100,7 +109,8 @@ class _ContextScreenState extends State<ContextScreen> {
                           ChoiceChip(
                             label: Text(commodityLabel(c)),
                             selected: _ctx.commodity == c,
-                            onSelected: (_) => _update(_ctx.copyWith(commodity: c)),
+                            onSelected: (_) =>
+                                _update(_ctx.copyWith(commodity: c)),
                           ),
                       ],
                     ),
@@ -115,7 +125,8 @@ class _ContextScreenState extends State<ContextScreen> {
                           ChoiceChip(
                             label: Text(premisesLabel(p)),
                             selected: _ctx.premises == p,
-                            onSelected: (_) => _update(_ctx.copyWith(premises: p)),
+                            onSelected: (_) =>
+                                _update(_ctx.copyWith(premises: p)),
                           ),
                       ],
                     ),
@@ -127,7 +138,8 @@ class _ContextScreenState extends State<ContextScreen> {
                         hintText: 'e.g. Aisle 3, top shelf',
                         prefixIcon: Icon(Icons.location_on_outlined),
                       ),
-                      onChanged: (v) => _update(_ctx.copyWith(locationText: v.trim())),
+                      onChanged: (v) =>
+                          _update(_ctx.copyWith(locationText: v.trim())),
                     ),
                   ],
                 ),

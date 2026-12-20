@@ -141,7 +141,10 @@ class ReportScreen extends StatelessWidget {
                 if (importStatus != null)
                   _InfoRow('Import status', importStatusLabel(importStatus)),
                 if (retail != null)
-                  _InfoRow('Retail package', retail ? 'Yes' : 'No (non-retail)'),
+                  _InfoRow(
+                    'Retail package',
+                    retail ? 'Yes' : 'No (non-retail)',
+                  ),
                 if (packed != null)
                   _InfoRow('Packed before sale', triStateLabel(packed)),
                 if (mfgSame != null)
@@ -150,7 +153,10 @@ class ReportScreen extends StatelessWidget {
                   _InfoRow('Package shape', shape),
                 if (location != null && location.isNotEmpty)
                   _InfoRow('Location', location),
-                _InfoRow('Store risk score', '${result.store.riskScore.toStringAsFixed(1)} / 10'),
+                _InfoRow(
+                  'Store risk score',
+                  '${result.store.riskScore.toStringAsFixed(1)} / 10',
+                ),
               ],
             ),
           ),

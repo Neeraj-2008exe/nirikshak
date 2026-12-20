@@ -9,7 +9,7 @@ import 'providers.dart';
 
 /// Client-side timeout for upload/read/evaluate calls.
 final inspectionFlowTimeoutProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 60),
+  (ref) => const Duration(seconds: 170),
 );
 
 /// Drives the 5-step flow:
@@ -136,9 +136,7 @@ class InspectionFlowNotifier extends Notifier<InspectionFlowState> {
 
   /// Clears all un-uploaded photos.
   void clearPhoto() {
-    _photos = _isCaptureMore
-        ? _photos.where((p) => p.uploaded).toList()
-        : [];
+    _photos = _isCaptureMore ? _photos.where((p) => p.uploaded).toList() : [];
     if (!_isCaptureMore) {
       _inspection = null;
       _fields = const [];

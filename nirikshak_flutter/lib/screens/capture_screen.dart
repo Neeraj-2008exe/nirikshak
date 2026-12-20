@@ -76,7 +76,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Future<void> _openCamera([PhotoSurface? surface]) async {
     if (widget.photos.length >= kMaxPhotosPerInspection) {
       setState(() {
-        _captureError = 'Maximum $kMaxPhotosPerInspection photos per inspection.';
+        _captureError =
+            'Maximum $kMaxPhotosPerInspection photos per inspection.';
       });
       return;
     }
@@ -102,7 +103,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Future<void> _pickFromGallery([PhotoSurface? surface]) async {
     if (widget.photos.length >= kMaxPhotosPerInspection) {
       setState(() {
-        _captureError = 'Maximum $kMaxPhotosPerInspection photos per inspection.';
+        _captureError =
+            'Maximum $kMaxPhotosPerInspection photos per inspection.';
       });
       return;
     }
