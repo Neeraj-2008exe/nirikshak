@@ -7,7 +7,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
 
 const promptVersion = 'extract-v2';
 
@@ -40,6 +43,46 @@ class LabelImage {
     this.surface,
     this.kind,
   });
+}
+
+/// Shrinks a photo so its longest side is at most [maxSide] pixels and
+/// re-encodes it as JPEG. Returns the input unchanged if it is already small
+/// or cannot be decoded. Keeps free-tier vision APIs within token limits.
+Uint8List downscaleImage(Uint8List bytes, int maxSide) {
+  try {
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return bytes;
+    if (decoded.width <= maxSide && decoded.height <= maxSide) return bytes;
+    final resized = decoded.width >= decoded.height
+        ? img.copyResize(decoded, width: maxSide)
+        : img.copyResize(decoded, height: maxSide);
+    return Uint8List.fromList(img.encodeJpg(resized, quality: 88));
+  } on Object {
+    return bytes;
+  }
+}
+
+/// Short provider error text (e.g. "too many images") for 4xx diagnostics.
+String _providerMessage(String body) {
+  try {
+    final d = jsonDecode(body);
+    final e = d is Map ? d['error'] : null;
+    final m = e is Map ? e['message'] : (d is Map ? d['message'] : null);
+    if (m is String && m.isNotEmpty) {
+      final t = m.replaceAll(RegExp(r'\s+'), ' ');
+      return ': ${t.length > 420 ? t.substring(0, 420) : t}';
+    }
+  } on Object {
+    // not JSON
+  }
+  return '';
+}
+
+(String, Uint8List) _mimeAndBytes(LabelImage image, int? maxSide) {
+  final bytes = maxSide == null
+      ? image.bytes
+      : downscaleImage(image.bytes, maxSide);
+  return (detectImageMimeType(bytes), bytes);
 }
 
 /// Detects the MIME type of raw image bytes from magic bytes.
@@ -715,6 +758,10 @@ class OpenRouterLabelExtractor implements LabelExtractor {
   final bool useFallbacks;
   final bool jsonObjectOnly;
   final bool noResponseFormat;
+  final int? maxImageSide;
+  final int? maxImages;
+  final int maxOutputTokens;
+  final Duration batchDelay;
   OpenRouterLabelExtractor(
     String apiKey, {
     this.model = defaultModel,
@@ -724,6 +771,10 @@ class OpenRouterLabelExtractor implements LabelExtractor {
     this.useFallbacks = true,
     this.jsonObjectOnly = false,
     this.noResponseFormat = false,
+    this.maxImageSide,
+    this.maxImages,
+    this.maxOutputTokens = 4096,
+    this.batchDelay = const Duration(seconds: 12),
   }) : apiKey = apiKey.trim(),
        endpoint = endpoint ?? _uri;
 
@@ -757,6 +808,10 @@ class OpenRouterLabelExtractor implements LabelExtractor {
         providerName: 'Groq',
         useFallbacks: false,
         jsonObjectOnly: true,
+        maxImageSide: 1280,
+        maxImages: 2,
+        maxOutputTokens: 900,
+        batchDelay: const Duration(seconds: 62),
       );
 
   /// Cohere Command A Vision via the native v2 chat API (Bearer auth).
@@ -805,6 +860,8 @@ class OpenRouterLabelExtractor implements LabelExtractor {
     bool useFallbacks = true,
     bool jsonObjectOnly = false,
     bool noResponseFormat = false,
+    int? maxImageSide,
+    int maxOutputTokens = 4096,
   }) => {
     'model': model,
     if (useFallbacks)
@@ -822,8 +879,8 @@ class OpenRouterLabelExtractor implements LabelExtractor {
               'image_url': {
                 if (noResponseFormat) 'detail': 'high',
                 'url':
-                    'data:${detectImageMimeType(images[i].bytes)};base64,'
-                    '${base64Encode(images[i].bytes)}',
+                    'data:${_mimeAndBytes(images[i], maxImageSide).$1};base64,'
+                    '${base64Encode(_mimeAndBytes(images[i], maxImageSide).$2)}',
               },
             },
           ],
@@ -907,6 +964,65 @@ class OpenRouterLabelExtractor implements LabelExtractor {
   @override
   Future<Extraction> extractMultiple(List<LabelImage> images) async {
     if (images.isEmpty) throw ExtractionException('No images provided');
+    final cap = maxImages;
+    if (cap == null || images.length <= cap) return _extractBatch(images);
+    // Provider limits images per request: read in batches, then merge.
+    final parts = <Extraction>[];
+    final offsets = <int>[];
+    for (var i = 0; i < images.length; i += cap) {
+      if (i > 0) await Future<void>.delayed(batchDelay);
+      offsets.add(i);
+      parts.add(
+        await _extractBatch(images.sublist(i, min(i + cap, images.length))),
+      );
+    }
+    return mergeExtractions(parts, offsets);
+  }
+
+  /// Merges per-batch extractions: for each field the best evidence wins
+  /// (found > absent > unreadable, then higher confidence). Exposed for tests.
+  static Extraction mergeExtractions(
+    List<Extraction> parts,
+    List<int> offsets,
+  ) {
+    int rank(String? s) => s == 'found' ? 2 : (s == 'absent' ? 1 : 0);
+    final best = <String, Map<String, dynamic>>{};
+    for (var p = 0; p < parts.length; p++) {
+      for (final f in parts[p].fields) {
+        final key = f['key']?.toString() ?? '';
+        final c = Map<String, dynamic>.from(f);
+        if (c['photo_index'] is int) {
+          c['photo_index'] = (c['photo_index'] as int) + offsets[p];
+        }
+        final cur = best[key];
+        final better =
+            cur == null ||
+            rank(c['status']?.toString()) > rank(cur['status']?.toString()) ||
+            (rank(c['status']?.toString()) == rank(cur['status']?.toString()) &&
+                ((c['confidence'] as num?) ?? 0) >
+                    ((cur['confidence'] as num?) ?? 0));
+        if (better) best[key] = c;
+      }
+    }
+    final cat = parts
+        .map((e) => e.categoryGuess)
+        .firstWhere((c) => c != 'other', orElse: () => 'other');
+    return Extraction(
+      fields: best.values.toList(),
+      stickers: [for (final e in parts) ...e.stickers],
+      imageUsable: parts.any((e) => e.imageUsable),
+      imageIssue: parts
+          .map((e) => e.imageIssue)
+          .whereType<String>()
+          .firstOrNull,
+      packFullyVisible: parts.any((e) => e.packFullyVisible),
+      categoryGuess: cat,
+      rawJson: parts.last.rawJson,
+      elapsedMs: parts.fold(0, (a, e) => a + e.elapsedMs),
+    );
+  }
+
+  Future<Extraction> _extractBatch(List<LabelImage> images) async {
     for (var attempt = 0; ; attempt++) {
       try {
         return await _once(images);
@@ -939,11 +1055,15 @@ class OpenRouterLabelExtractor implements LabelExtractor {
       final res = await req.close().timeout(timeout);
       final text = await res.transform(utf8.decoder).join().timeout(timeout);
       if (res.statusCode == 429 || res.statusCode >= 500) {
-        throw _Transient('$providerName API ${res.statusCode}');
+        throw _Transient(
+          '$providerName API ${res.statusCode}${_providerMessage(text)}',
+        );
       }
       if (res.statusCode != 200) {
         // Status only; never echo the body or key.
-        throw ExtractionException('$providerName API ${res.statusCode}');
+        throw ExtractionException(
+          '$providerName API ${res.statusCode}${_providerMessage(text)}',
+        );
       }
       return parseResponse(text, sw.elapsedMilliseconds);
     } on TimeoutException {

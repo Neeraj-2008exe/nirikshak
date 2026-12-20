@@ -36,10 +36,10 @@ Future<void> main(List<String> args) async {
   final images = [
     for (final a in args) LabelImage(bytes: File(a).readAsBytesSync()),
   ];
-  final ex = cohereKey != null
-      ? OpenRouterLabelExtractor.cohere(cohereKey, model: read('cohereModel'))
-      : groqKey != null
+  final ex = groqKey != null
       ? OpenRouterLabelExtractor.groq(groqKey, model: read('groqModel'))
+      : cohereKey != null
+      ? OpenRouterLabelExtractor.cohere(cohereKey, model: read('cohereModel'))
       : mistralKey != null
       ? OpenRouterLabelExtractor.mistral(
           mistralKey,

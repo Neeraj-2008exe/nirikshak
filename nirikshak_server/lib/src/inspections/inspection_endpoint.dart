@@ -606,14 +606,6 @@ class InspectionEndpoint extends Endpoint {
   LabelExtractor _extractor(Session session) {
     final o = LabelExtractor.override;
     if (o != null) return o;
-    final cohere = session.passwords['cohereApiKey'];
-    if (cohere != null && cohere.isNotEmpty) {
-      final m = session.passwords['cohereModel'];
-      return OpenRouterLabelExtractor.cohere(
-        cohere,
-        model: (m == null || m.isEmpty) ? null : m,
-      );
-    }
     final groq = session.passwords['groqApiKey'];
     if (groq != null && groq.isNotEmpty) {
       final m = session.passwords['groqModel'];
@@ -656,6 +648,15 @@ class InspectionEndpoint extends Endpoint {
     final claude = session.passwords['anthropicApiKey'];
     if (claude != null && claude.isNotEmpty) {
       return ClaudeLabelExtractor(claude);
+    }
+    // Weakest vision reader: last resort only.
+    final cohere = session.passwords['cohereApiKey'];
+    if (cohere != null && cohere.isNotEmpty) {
+      final m = session.passwords['cohereModel'];
+      return OpenRouterLabelExtractor.cohere(
+        cohere,
+        model: (m == null || m.isEmpty) ? null : m,
+      );
     }
     throw ExtractionException(
       'No AI key set (cohereApiKey / groqApiKey / mistralApiKey / xaiApiKey / openRouterApiKey / geminiApiKey)',
