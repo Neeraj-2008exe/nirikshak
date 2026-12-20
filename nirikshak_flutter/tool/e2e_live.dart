@@ -7,7 +7,10 @@ import 'dart:typed_data';
 import 'package:nirikshak_client/nirikshak_client.dart';
 
 Future<void> main(List<String> args) async {
-  final client = Client(Platform.environment['API'] ?? 'http://localhost:8080/');
+  final client = Client(
+    Platform.environment['API'] ?? 'http://localhost:8080/',
+    connectionTimeout: const Duration(seconds: 180),
+  );
   final stores = await client.store.list();
   stdout.writeln('stores: ${stores.length}; using "${stores.first.name}"');
   final images = [
